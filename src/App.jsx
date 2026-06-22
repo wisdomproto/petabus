@@ -4,6 +4,7 @@ import { Scene } from './components/Scene.jsx'
 import { Hud } from './components/Hud.jsx'
 import { Missions } from './components/Missions.jsx'
 import { useStore, STAT_META, OVER_THRESHOLD } from './store.js'
+import { asset } from './assets.js'
 
 const NEED_MSG = {
   hunger: '배고파요…',
@@ -12,14 +13,14 @@ const NEED_MSG = {
   cleanliness: '씻고 싶어요…',
 }
 const WORLDS = [
-  { id: '/bg/backdrop.jpg', label: '거실' },
-  { id: '/bg/meadow.jpg', label: '초원' },
-  { id: '/bg/plaza.jpg', label: '광장' },
+  { id: asset('/bg/backdrop.jpg'), label: '거실' },
+  { id: asset('/bg/meadow.jpg'), label: '초원' },
+  { id: asset('/bg/plaza.jpg'), label: '광장' },
 ]
 const PETS = [
-  { id: 'golden', name: '골든', glb: '/dogs/animated/golden.glb', thumb: '/dogs/golden.png' },
-  { id: 'shiba', name: '시바', glb: '/dogs/animated/shiba.glb', thumb: '/dogs/shiba.png' },
-  { id: 'pome', name: '포메', glb: '/dogs/animated/pome.glb', thumb: '/dogs/pome.png' },
+  { id: 'golden', name: '골든', glb: asset('/dogs/animated/golden.glb'), thumb: asset('/dogs/golden.png') },
+  { id: 'shiba', name: '시바', glb: asset('/dogs/animated/shiba.glb'), thumb: asset('/dogs/shiba.png') },
+  { id: 'pome', name: '포메', glb: asset('/dogs/animated/pome.glb'), thumb: asset('/dogs/pome.png') },
 ]
 
 // no face rig on the static models -> convey emotion with a status face emoji

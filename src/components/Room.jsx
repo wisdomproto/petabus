@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { RepeatWrapping } from 'three'
+import { asset } from '../assets.js'
 
 export function Room() {
-  const floor = useTexture('/bg/floor.png')
+  const floor = useTexture(asset('/bg/floor.png'))
   useMemo(() => {
     floor.wrapS = floor.wrapT = RepeatWrapping
     floor.repeat.set(8, 8)

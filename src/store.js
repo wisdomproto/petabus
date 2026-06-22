@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { asset } from './assets.js'
 
 export const TITLES = ['낯선 사이', '친구', '단짝', '영혼의 단짝', '베스트 프렌드', '평생 가족']
 
@@ -45,9 +46,9 @@ const bump = (missions, id) =>
   missions.map((m) => (m.id === id && m.progress < m.goal ? { ...m, progress: m.progress + 1 } : m))
 
 export const useStore = create((set, get) => ({
-  modelUrl: '/dogs/animated/golden.glb',
+  modelUrl: asset('/dogs/animated/golden.glb'),
   modelName: 'golden',
-  bgUrl: '/bg/plaza.jpg',
+  bgUrl: asset('/bg/plaza.jpg'),
   error: null,
   reaction: { type: null, id: 0 },
   feeding: false,

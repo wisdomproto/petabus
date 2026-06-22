@@ -4,6 +4,7 @@ import { useGLTF, useAnimations, useTexture, ContactShadows } from '@react-three
 import { Box3, Vector3, RepeatWrapping } from 'three'
 import { SkeletonUtils } from 'three-stdlib'
 import { useStore } from '../store.js'
+import { asset } from '../assets.js'
 
 const TARGET = 2.4
 const MAX_X = 2.4
@@ -64,7 +65,7 @@ export function WalkScene() {
   const url = useStore((s) => s.modelUrl)
   const setWalkHud = useStore((s) => s.setWalkHud)
   const endWalk = useStore((s) => s.endWalk)
-  const floor = useTexture('/bg/floor.png')
+  const floor = useTexture(asset('/bg/floor.png'))
   const { camera } = useThree()
   const itemsRef = useRef()
   const xRef = useRef(0)
