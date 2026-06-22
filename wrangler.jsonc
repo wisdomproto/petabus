@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "petabus",
+  "compatibility_date": "2026-06-22",
+  // Static-only Worker: serve the Vite production build (dist/) as assets.
+  // No server-side Worker script — petabus is a pure client-side SPA whose
+  // runtime assets (GLB/textures) are loaded from the R2 CDN (see src/assets.js).
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

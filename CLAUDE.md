@@ -34,7 +34,7 @@ React + Vite · @react-three/fiber + @react-three/drei + three.js + three-stdlib
 - **메인 타깃 = 모바일(세로).** 모든 UI/조작/성능 모바일 우선.
 - **강아지 애니**: Meshy 웹UI로 리깅(캐릭터 유형 "사족 개과"). **PNG/JPEG로 업로드해야 텍스처/UV 유지**(webp=회색). 결과는 walk 클립 1개. 앱용은 `quantize+webp`로 경량화(3~4MB). 공원/산책 인스턴스는 `SkeletonUtils.clone`. 홈은 idle 클립이 없어 클립 미재생(rest pose)+프로시저럴. (상세 `docs/rigging-animation-notes.md`)
 - **에셋 = Cloudflare R2 CDN**: bucket `petabus`, 공개 `pub-…r2.dev`. `src/assets.js`의 `asset()`로 경로 생성, `VITE_CDN`으로 오버라이드. 버킷 CORS는 GET 전체 허용.
-- **배포**: GitHub `wisdomproto/petabus` → Cloudflare Pages (Vite, build `npm run build`, output `dist`).
+- **배포**: GitHub `wisdomproto/petabus` → Cloudflare Workers Builds. `npm run build`로 `dist/` 생성 후 `npx wrangler deploy`가 `wrangler.jsonc`의 정적 에셋(`assets.directory=./dist`, SPA 폴백)으로 배포. main push마다 자동 배포.
 
 ## 컨벤션 / 보안
 - 사용자와 대화: **한국어**, 코드/커밋: **영어**.
