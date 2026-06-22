@@ -25,6 +25,8 @@ scripts
 
 # CONFIDENTIAL business & legal documents (contracts, signed scans) — never publish
 /0. 기존문서들/
+/0. 기존문서들.zip
+*.zip
 
 # legacy unused asset
 public/shiba
