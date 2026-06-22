@@ -1,0 +1,30 @@
+node_modules
+dist
+dist-ssr
+.DS_Store
+*.local
+.vite
+.assetwork
+*.log
+Thumbs.db
+
+# secrets / local env (never commit credentials)
+.env
+.env.*
+.wrangler
+
+# large intermediate assets (not used by the app build)
+public/dogs/rig-upload
+public/dogs/rigged
+
+# one-off ops scripts (contain account-specific config; run locally only)
+scripts
+
+# local editor / tooling config
+.claude
+
+# CONFIDENTIAL business & legal documents (contracts, signed scans) — never publish
+/0. 기존문서들/
+
+# legacy unused asset
+public/shiba
