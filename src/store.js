@@ -46,9 +46,9 @@ const bump = (missions, id) =>
   missions.map((m) => (m.id === id && m.progress < m.goal ? { ...m, progress: m.progress + 1 } : m))
 
 export const useStore = create((set, get) => ({
-  modelUrl: asset('/dogs/animated/golden.glb'),
-  modelName: 'golden',
-  bgUrl: asset('/bg/plaza.jpg'),
+  modelUrl: asset('/dogs/animated/pome.glb'),
+  modelName: 'pome',
+  bgUrl: asset('/bg/meadow.jpg'),
   error: null,
   reaction: { type: null, id: 0 },
   feeding: false,
@@ -66,6 +66,7 @@ export const useStore = create((set, get) => ({
   walkHud: { time: 30, treats: 0 },
   walkInput: 0,
   walkResult: null,
+  walkFx: null, // { type: 'treat' | 'puddle', id } — transient pickup feedback
 
   setModel: (url, name) => set({ modelUrl: url, modelName: name, error: null }),
   setError: (error) => set({ error }),
@@ -76,8 +77,9 @@ export const useStore = create((set, get) => ({
   enterPark: () => set({ mode: 'park', mood: '공원이다! 바닥을 탭해 같이 걷자 🐾' }),
   exitPark: () => set({ mode: 'home', mood: '집에 왔다 🏠' }),
 
-  startWalk: () => set({ mode: 'walk', walkHud: { time: 30, treats: 0 }, walkInput: 0, walkResult: null, mood: '산책 가자! 🦮' }),
+  startWalk: () => set({ mode: 'walk', walkHud: { time: 30, treats: 0 }, walkInput: 0, walkResult: null, walkFx: null, mood: '산책 가자! 🦮' }),
   setWalkHud: (walkHud) => set({ walkHud }),
+  pushWalkFx: (type) => set((s) => ({ walkFx: { type, id: (s.walkFx?.id || 0) + 1 } })),
   setWalkInput: (walkInput) => set({ walkInput }),
   clearWalkResult: () => set({ walkResult: null }),
   quitWalk: () => set({ mode: 'home', walkResult: null, walkInput: 0, mood: '집에 왔다 🏠' }),

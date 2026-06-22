@@ -10,7 +10,7 @@ React + Vite · @react-three/fiber + @react-three/drei + three.js + three-stdlib
 - `npm run build` — 프로덕션 빌드 (`dist/`)
 
 ## 구조
-- `src/App.jsx` — 메인 UI/오버레이 (Canvas, 햄버거 펫메뉴, 월드/공원 토글, mood 버블, 케어 독, 산책 UI, 미션, HUD)
+- `src/App.jsx` — 메인 UI/오버레이 (Canvas, 햄버거 펫메뉴, 우상단 바=집/공원 토글 + 게임·배경 드롭다운, mood 버블, 케어 독, 산책 UI/픽업 효과, 미션, HUD)
 - `src/store.js` — zustand 전역 상태 + 모든 게임 액션
 - `src/assets.js` — 에셋 CDN 베이스 (R2) + `asset()` 헬퍼
 - `src/styles.css` — 전체 스타일 (모바일 퍼스트)
@@ -23,7 +23,7 @@ React + Vite · @react-three/fiber + @react-three/drei + three.js + three-stdlib
 - **강아지 3종**(golden/shiba/pome) + 내 펫 업로드 — 리깅+걷기 애니+텍스처
 - **감정**: 홈=프로시저럴 바디랭귀지 + 머리위 감정 이모지 버블 / 공원·산책=진짜 walk 클립
 - **공원 허브**(`mode:park`): 탭-투-무브, 공 여러 개 쫓아가 차기, 따라가는 카메라, 잔디
-- **산책 러너**(`mode:walk`): 스크롤 미니게임 (나가기 버튼)
+- **산책 러너**(`mode:walk`): 스크롤 미니게임. 먹이 5종(랜덤 모양/색) 줍기 + 웅덩이 피하기, 픽업 시 화면 플래시 + 플로팅 텍스트 효과. 상단 **게임 드롭다운**에서 시작
 - **일일 미션**: 밥/놀기/산책 → 포인트 + 올클리어 보너스
 - **모바일 퍼스트** 반응형 + 상단 햄버거 메뉴(펫 선택+업로드)
 

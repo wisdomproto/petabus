@@ -8,7 +8,7 @@
 ## 강아지 (리깅 GLB: skin + walk 클립 1개 "Armature|Unreal Take|baselayer")
 - **Pet.jsx** (홈) — `useGLTF`로 모델 로드, **걷기 클립은 홈에서 재생 안 함**(idle 클립이 없으므로 rest pose 유지). 그룹 레벨 **프로시저럴 감정**: 호흡, 꼬리흔들기(요잉 위글), 홉, 슬픔 슬럼프(배고픔/저스탯), 먹기(머리 숙여 오물오물→해피), 쓰다듬기 바운스, 목욕 떨기, 과보호 도리도리, 레벨업 스핀. `fit`으로 스케일/접지 + `CENTER_X` 보정. reaction(store)로 트리거.
 - **ParkScene.jsx** (공원) — 잔디(canvas 텍스처) 큰 맵(±18), **FollowCamera**(강아지 추적, 고정각), **탭-투-무브**(바닥 raycast), **공 6개**(`BALL_DEFS`, 색별) 물리+강아지 차기, 나무/덤불/벤치/연못/집/울타리. **ParkDog**는 `SkeletonUtils.clone` + `useAnimations`로 **이동 중에만 walk 클립 재생**(멈추면 paused). `dogRef`/`ballsRef`/`targetRef`로 프레임 공유.
-- **WalkScene.jsx** (산책 러너) — 스크롤 바닥 + 🦴/💧 스폰·충돌, 30초, `endWalk`. **RunnerDog**도 `SkeletonUtils.clone` + walk 클립 상시 재생, `rotation [0,π,0]`. 카메라 체이스뷰.
+- **WalkScene.jsx** (산책 러너) — 스크롤 바닥 + 먹이/웅덩이 스폰·충돌, 30초, `endWalk`. 먹이는 `TREAT_KINDS`/`TreatGeo`로 **5종 랜덤 모양·색**, 픽업 시 메시가 튀어오르며 페이드(`it.collectedAt` 기반) + `store.pushWalkFx(type)`로 App의 화면 플래시/플로팅 텍스트 트리거. **RunnerDog**도 `SkeletonUtils.clone` + walk 클립 상시 재생, `rotation [0,π,0]`. 카메라 체이스뷰.
 
 > 스킨드 메시는 홈(Pet)만 원본 scene 직접 사용, 공원/산책은 clone(동시 마운트 안 됨). 모델 forward = +Z 가정(공원 heading=atan2(dx,dz)); 어색하면 offset 조정.
 

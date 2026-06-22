@@ -48,6 +48,7 @@ export default function App() {
   const mode = useStore((s) => s.mode)
   const walkHud = useStore((s) => s.walkHud)
   const walkResult = useStore((s) => s.walkResult)
+  const walkFx = useStore((s) => s.walkFx)
   const setModel = useStore((s) => s.setModel)
   const setError = useStore((s) => s.setError)
   const setBg = useStore((s) => s.setBg)
@@ -65,6 +66,10 @@ export default function App() {
   const [dragOver, setDragOver] = useState(false)
   const [toast, setToast] = useState(null)
   const [petMenuOpen, setPetMenuOpen] = useState(false)
+  const [bgMenuOpen, setBgMenuOpen] = useState(false)
+  const [gameMenuOpen, setGameMenuOpen] = useState(false)
+  const [showParkHint, setShowParkHint] = useState(false)
+  const [fx, setFx] = useState(null)
 
   // care decay loop (pauses during walk via store guard)
   useEffect(() => {
@@ -113,6 +118,22 @@ export default function App() {
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [levelUp?.id])
+
+  // show the park hint briefly on entering the park, then fade it out
+  useEffect(() => {
+    if (mode !== 'park') return
+    setShowParkHint(true)
+    const t = setTimeout(() => setShowParkHint(false), 4500)
+    return () => clearTimeout(t)
+  }, [mode])
+
+  // flash a pickup effect (treat / wrong) during the walk runner
+  useEffect(() => {
+    if (!walkFx) return
+    setFx(walkFx)
+    const t = setTimeout(() => setFx(null), 720)
+    return () => clearTimeout(t)
+  }, [walkFx?.id])
 
   const loadFile = useCallback(
     (file) => {
@@ -181,12 +202,76 @@ export default function App() {
             <button className="wbtn nav" onClick={inPark ? exitPark : enterPark} disabled={!modelName}>
               {inPark ? '🏠 집' : '🌳 공원'}
             </button>
-            {WORLDS.map((w) => (
-              <button key={w.id} className={'wbtn' + (bgUrl === w.id ? ' on' : '')} onClick={() => setBg(w.id)}>
-                {w.label}
+
+            <div className="wdrop">
+              <button
+                className={'wbtn drop-toggle' + (gameMenuOpen ? ' open' : '')}
+                onClick={() => {
+                  setGameMenuOpen((o) => !o)
+                  setBgMenuOpen(false)
+                }}
+                disabled={!modelName}
+                aria-haspopup="true"
+                aria-expanded={gameMenuOpen}
+              >
+                🎮 게임 ▾
               </button>
-            ))}
+              {gameMenuOpen && (
+                <div className="wdrop-panel">
+                  <button
+                    className="wdrop-item"
+                    disabled={!modelName}
+                    onClick={() => {
+                      setGameMenuOpen(false)
+                      startWalk()
+                    }}
+                  >
+                    🦮 산책 달리기
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="wdrop">
+              <button
+                className={'wbtn drop-toggle' + (bgMenuOpen ? ' open' : '')}
+                onClick={() => {
+                  setBgMenuOpen((o) => !o)
+                  setGameMenuOpen(false)
+                }}
+                aria-haspopup="true"
+                aria-expanded={bgMenuOpen}
+              >
+                🖼 배경 ▾
+              </button>
+              {bgMenuOpen && (
+                <div className="wdrop-panel">
+                  {WORLDS.map((w) => (
+                    <button
+                      key={w.id}
+                      className={'wdrop-item' + (bgUrl === w.id ? ' on' : '')}
+                      onClick={() => {
+                        setBg(w.id)
+                        setBgMenuOpen(false)
+                      }}
+                    >
+                      {w.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
+
+          {(bgMenuOpen || gameMenuOpen) && (
+            <div
+              className="wdrop-scrim"
+              onClick={() => {
+                setBgMenuOpen(false)
+                setGameMenuOpen(false)
+              }}
+            />
+          )}
 
           <div className="petmenu">
             <button className="petmenu-btn" onClick={() => setPetMenuOpen((o) => !o)} aria-label="메뉴">
@@ -226,7 +311,9 @@ export default function App() {
             )}
           </div>
 
-          {inPark && <div className="park-hint">바닥 탭 → 이동 · 공 탭 → 쫓아가서 차기 ⚽🐾</div>}
+          {inPark && (
+            <div className={'park-hint' + (showParkHint ? '' : ' hide')}>바닥 탭 → 이동 · 공 탭 → 쫓아가서 차기 ⚽🐾</div>
+          )}
 
           {!modelName && !inPark && (
             <div className={'dropzone' + (dragOver ? ' over' : '')}>
@@ -240,7 +327,7 @@ export default function App() {
             </div>
           )}
 
-          {modelName && (
+          {modelName && !inPark && (
             <div className={'mood' + (urgent ? ' need' : '')}>
               <span className="mood-face" key={face}>{face}</span>
               <span className="mood-text">{bubble}</span>
@@ -255,17 +342,16 @@ export default function App() {
             ))}
           </div>
 
-          <div className="dock">
-            {STAT_META.map((m) => (
-              <button key={m.care} className="btn care" onClick={() => doCare(m.care)} disabled={!modelName}>
-                {m.emoji}
-                <span className="lbl"> {m.careLabel}</span>
-              </button>
-            ))}
-            <button className="btn walk-go" onClick={startWalk} disabled={!modelName}>
-              🦮<span className="lbl"> 산책</span>
-            </button>
-          </div>
+          {!inPark && (
+            <div className="dock">
+              {STAT_META.map((m) => (
+                <button key={m.care} className="btn care" onClick={() => doCare(m.care)} disabled={!modelName}>
+                  {m.emoji}
+                  <span className="lbl"> {m.careLabel}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <Missions />
           <Hud />
@@ -274,6 +360,14 @@ export default function App() {
 
       {walking && (
         <>
+          {fx && (
+            <>
+              <div className={'walk-flash ' + fx.type} key={'flash' + fx.id} />
+              <div className={'walk-fx ' + fx.type} key={'fx' + fx.id}>
+                {fx.type === 'treat' ? '냠냠! +1 🦴' : '으웩! 💦'}
+              </div>
+            </>
+          )}
           <div className="walk-top">
             ⏱ {walkHud.time}초 · 🦴 {walkHud.treats}
           </div>

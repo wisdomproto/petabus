@@ -12,6 +12,29 @@ const SPEED = 12
 const DURATION = 30
 const SPAWN_Z = -26
 
+// treat variety — shape + color picked at spawn (0=bone, 1=apple, 2=carrot, 3=cookie, 4=kibble)
+const TREAT_KINDS = [
+  { color: '#d8b46b' },
+  { color: '#e3563b' },
+  { color: '#f0902e' },
+  { color: '#c98a44' },
+  { color: '#88c057' },
+]
+function TreatGeo({ kind }) {
+  switch (kind) {
+    case 1:
+      return <sphereGeometry args={[0.34, 18, 18]} />
+    case 2:
+      return <coneGeometry args={[0.3, 0.78, 16]} />
+    case 3:
+      return <cylinderGeometry args={[0.36, 0.36, 0.2, 20]} />
+    case 4:
+      return <icosahedronGeometry args={[0.36, 0]} />
+    default:
+      return <boxGeometry args={[0.5, 0.32, 0.72]} />
+  }
+}
+
 function pickClip(names, keys) {
   if (!names || !names.length) return null
   const lower = names.map((n) => n.toLowerCase())
@@ -107,9 +130,10 @@ export function WalkScene() {
       const id = idRef.current++
       const x = [-2, -1, 0, 1, 2][Math.floor(Math.random() * 5)]
       const type = Math.random() < 0.72 ? 'treat' : 'puddle'
+      const kind = Math.floor(Math.random() * TREAT_KINDS.length)
       setItems((arr) => [
         ...arr.filter((it) => !g.consumed.has(it.id) && now - it.spawnT < 4),
-        { id, x, type, spawnT: now },
+        { id, x, type, kind, spawnT: now },
       ])
     }
 
@@ -119,18 +143,30 @@ export function WalkScene() {
       for (const child of grp.children) {
         const it = child.userData
         if (!it) continue
+        // pickup pop: rise + scale up + fade out, then hide
+        if (it.collectedAt != null) {
+          const k = Math.min(1, (now - it.collectedAt) / 0.36)
+          const baseY = it.type === 'treat' ? 0.5 : 0.06
+          child.position.y = baseY + k * 1.4
+          child.scale.setScalar((1 + k * 1.7) * (1 - k * 0.5))
+          child.rotation.y += dt * 9
+          if (child.material) child.material.opacity = 1 - k
+          if (k >= 1) child.visible = false
+          continue
+        }
         const z = SPAWN_Z + SPEED * (now - it.spawnT)
         child.position.z = z
         if (it.type === 'treat') child.rotation.y += dt * 3
-        if (!g.consumed.has(it.id) && z > -0.7 && z < 0.9 && Math.abs(it.x - xRef.current) < 1.05) {
+        if (z > -0.7 && z < 0.9 && Math.abs(it.x - xRef.current) < 1.05) {
+          it.collectedAt = now
           g.consumed.add(it.id)
-          child.visible = false
           if (it.type === 'treat') {
             g.treats++
             collected = true
           } else {
             g.splashes++
           }
+          useStore.getState().pushWalkFx(it.type)
         }
       }
     }
@@ -166,14 +202,15 @@ export function WalkScene() {
             castShadow
           >
             {it.type === 'treat' ? (
-              <boxGeometry args={[0.5, 0.32, 0.72]} />
+              <TreatGeo kind={it.kind} />
             ) : (
               <cylinderGeometry args={[0.75, 0.75, 0.05, 22]} />
             )}
             <meshStandardMaterial
-              color={it.type === 'treat' ? '#caa15a' : '#6fa8dc'}
-              roughness={0.7}
-              transparent={it.type === 'puddle'}
+              color={it.type === 'treat' ? TREAT_KINDS[it.kind].color : '#6fa8dc'}
+              roughness={0.6}
+              metalness={0.05}
+              transparent
               opacity={it.type === 'puddle' ? 0.7 : 1}
             />
           </mesh>

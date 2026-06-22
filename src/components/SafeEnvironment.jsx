@@ -21,9 +21,8 @@ function Backdrop({ url }) {
     tex.needsUpdate = true
     scene.background = tex
     scene.environment = tex
-    // slight depth-of-field blur on the backdrop only (keeps the dog sharp and
-    // hides the low-res equirect's pixelation)
-    scene.backgroundBlurriness = 0.04
+    // keep the backdrop sharp (no depth-of-field blur)
+    scene.backgroundBlurriness = 0
     scene.environmentIntensity = 0.55
     return () => {
       if (scene.background === tex) scene.background = null
